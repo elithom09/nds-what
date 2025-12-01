@@ -1,0 +1,8 @@
+[
+  {
+    "directory": "/home/eli/nds-what",
+    "command": "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc -Wall -g -O2 -pthread -I./src -c src/$(file).c -o obj/$(file).o -lnds9 -DARM9 -D__NDS__ -I/opt/devkitpro/libnds/include -I/opt/devkitpro/devkitARM/include -I/opt/devkitpro/calico/include",
+    "file": "/home/eli/nds-what/src/*.c",
+    "output": "/home/eli/nds-what/obj/*.o"
+  }
+]
