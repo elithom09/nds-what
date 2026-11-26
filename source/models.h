@@ -1,12 +1,13 @@
 #include "math.h"
 #include <uthash.h>
 #include <stdbool.h>
+#include <nds.h>
 #pragma once
 
 typedef struct Vertex {
-    vec3 position;
-    vec2 texCoord;
-	vec3 normal;
+    v16 x, y, z;
+    t16 u, v;
+    v16 nx, ny, nz;
 } Vertex;
 
 typedef struct VertexKey {

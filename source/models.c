@@ -1,3 +1,4 @@
+#include "nds/arm9/videoGL.h"
 #include <string.h>
 #define FAST_OBJ_IMPLEMENTATION
 #include <fast_obj.h>
@@ -10,7 +11,7 @@ void createModel(Model* model, const char* path) {//, Texture* texture) {
 
     if(!mesh) {
         printf("unable to find model %s\n", path);
-        exit(1);
+        while(1);
     }
 
 	memset(model, 0, sizeof(Model));
@@ -40,24 +41,28 @@ void createModel(Model* model, const char* path) {//, Texture* texture) {
 
        if (!entry) {
             Vertex newVertex;
-            newVertex.position.x = mesh->positions[3 * key.p + 0];
-            newVertex.position.y = mesh->positions[3 * key.p + 1];
-            newVertex.position.z = mesh->positions[3 * key.p + 2];
+            newVertex.x = floattov16(mesh->positions[3 * key.p + 0]);
+			newVertex.y = floattov16(mesh->positions[3 * key.p + 1]);
+			newVertex.z = floattov16(mesh->positions[3 * key.p + 2]);
 
             //if exported w/o texcoords or normals
             if (mesh->texcoord_count > 1) {
-                newVertex.texCoord.x = mesh->texcoords[2 * key.t + 0];
-                newVertex.texCoord.y = mesh->texcoords[2 * key.t + 1];
+                newVertex.u = floattot16(mesh->texcoords[2 * key.t + 0]);
+                newVertex.v = floattot16(mesh->texcoords[2 * key.t + 1]);
             } else {
-                newVertex.texCoord = (vec2){0, 0};
+                newVertex.u = 0;
+                newVertex.v = 0;
             }
 
             if (mesh->normal_count > 1) {
-                newVertex.normal.x = mesh->normals[3 * key.n + 0];
-                newVertex.normal.y = mesh->normals[3 * key.n + 1];
-                newVertex.normal.z = mesh->normals[3 * key.n + 2];
+                newVertex.nx = floattov16(mesh->normals[3 * key.n + 0]);
+                newVertex.ny = floattov16(mesh->normals[3 * key.n + 1]);
+                newVertex.nz = floattov16(mesh->normals[3 * key.n + 2]);
             } else {
-                newVertex.normal = (vec3){0, 0, 1};
+				newVertex.nx = 0;
+				newVertex.ny = 0;
+				newVertex.nz = 1;
+
             }
 
             model->vertices[uniqueVertexCount] = newVertex;

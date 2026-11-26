@@ -71,7 +71,7 @@ void createGameObject(GameObject* object, const char* modelPath) {
 	createModel(&object->model, modelPath);
 	object->position = (vec3){0,0,0};
 	object->rotation = (vec3){0,0,0};
-	object->scale = (vec3){1,1,1};
+	object->scale = (vec3){floattof32(0.1), floattof32(0.1), floattof32(0.1)};
 	object->inPack = false;
 	object->packID = -1;
 }
@@ -104,8 +104,8 @@ void initRenderer() {
 		while(1) swiWaitForVBlank();
 	}
 
-	//createGameObject(&object, "nitro:/test.obj");
-	//addGameObject(&object, &pack);
+	createGameObject(&object, "fat:/table.obj");
+	addGameObject(&object, &pack);
 }
 
 int32_t speed = 240;
@@ -156,7 +156,8 @@ void handleCamera() {
 
 void render() {
 
-	printf("\np: %i y: %i\npos: %i %i %i", cam.pitch, cam.yaw, cam.position.x, cam.position.y, cam.position.z);
+	printf("\rp: %i y: %i pos: %i %i %i", cam.pitch, cam.yaw, cam.position.x, cam.position.y, cam.position.z);
+	fflush(stdout);
 
 	handleCamera();
 
@@ -166,23 +167,23 @@ void render() {
 		GameObject* obj = pack.objects[i];
 
 		glPushMatrix();
-		glTranslatef(obj->position.x, obj->position.y, obj->position.z);
+		glTranslatef32(obj->position.x, obj->position.y, obj->position.z);
 		glRotateX(obj->rotation.x);
 		glRotateY(obj->rotation.y);
 		glRotateZ(obj->rotation.z);
-		glScalef(obj->scale.x, obj->scale.y, obj->scale.z);
+		glScalef32(obj->scale.x, obj->scale.y, obj->scale.z);
 
 		Model* mesh = &obj->model;
-		glBegin(GL_QUADS);
-		for(int k = 0; k < mesh->vertexCount; k++) {
-			Vertex* vertex = &mesh->vertices[k];
-			glColor3f(0, 32, 32);
-			glVertex3f(vertex->position.x, vertex->position.y, vertex->position.z);
+		glBegin(GL_TRIANGLES);
+		glColor3b(0, 255, 255);
+		for(int k = 0; k < mesh->indexCount; k++) {
+    		Vertex* vertex = &mesh->vertices[mesh->indices[k]];
+    		glVertex3v16(vertex->x, vertex->y, vertex->z);
 		}
 		glEnd();
+		glPopMatrix(1);
 	}
 
-	glPopMatrix(1);
 	glFlush(0);
 
 }
