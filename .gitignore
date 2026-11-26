@@ -35,6 +35,11 @@
 *.i*86
 *.x86_64
 *.hex
+deps/*
+build/*.o
+*.nds
+*.lst
+
 
 # Debug files
 *.dSYM/

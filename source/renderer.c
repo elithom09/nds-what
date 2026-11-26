@@ -1,39 +1,58 @@
 #include "renderer.h"
 #include "math.h"
 #include "nds/arm9/input.h"
+#include "nds/arm9/math.h"
+#include "nds/arm9/trig_lut.h"
 #include "nds/arm9/videoGL.h"
+#include <nds.h>
+#include <filesystem.h>
+#include <fat.h>
+#include "models.h"
 #include "camera.h"
 #include <stdlib.h>
 #include <stdio.h>
 
+/*
 vec3 cubeVertices[8] = {
-    {-1, -1, -1}, // 0: Bottom-left-back
-    { 1, -1, -1}, // 1: Bottom-right-back
-    {-1,  1, -1}, // 2: Top-left-back
-    { 1,  1, -1}, // 3: Top-right-back
-    {-1, -1,  1}, // 4: Bottom-left-front
-    { 1, -1,  1}, // 5: Bottom-right-front
-    {-1,  1,  1}, // 6: Top-left-front
-    { 1,  1,  1}  // 7: Top-right-front
+    {-1, -1, -1},
+    { 1, -1, -1},
+    {-1,  1, -1},
+    { 1,  1, -1},
+    {-1, -1,  1},
+    { 1, -1,  1},
+    {-1,  1,  1},
+    { 1,  1,  1}
 };
 
-GameObjectPack pack;
-GameObject object;
+static const int cubeQuadIndices[24] = {
+    4, 5, 7, 6,
+    1, 0, 2, 3,
+    0, 4, 6, 2,
+    5, 1, 3, 7,
+    6, 7, 3, 2,
+    0, 1, 5, 4
+};
+
+static const vec3 faceColors[6] = {
+    {1.0f, 0.2f, 0.2f},
+    {0.2f, 1.0f, 0.2f},
+    {0.2f, 0.4f, 1.0f},
+    {1.0f, 1.0f, 0.2f},
+    {0.2f, 1.0f, 1.0f},
+    {1.0f, 0.2f, 1.0f} 
+};
 
 void createCube(Mesh* mesh) {
-	mesh->vertices = malloc(8 * sizeof(vec3));
-	for(int i = 0; i < 8; i++) {
-		mesh->vertices[i].position.x = cubeVertices[i].x;
-		mesh->vertices[i].position.y = cubeVertices[i].y;
-		mesh->vertices[i].position.z = cubeVertices[i].z;
-		mesh->vertices[i].normal.x = 0;
-		mesh->vertices[i].normal.y = 0;
-		mesh->vertices[i].normal.z = 1;
-		mesh->vertices[i].color.x = i * 31;
-		mesh->vertices[i].color.x = i * 31;
-		mesh->vertices[i].color.x = i * 31;
-	}
-	mesh->vertexCount = 8;
+	mesh->vertices = (Vertex*)malloc(24 * sizeof(Vertex));
+	for (int i = 0; i < 24; i++) {
+        int cornerIdx = cubeQuadIndices[i];
+        int faceIdx = i / 4;
+
+        mesh->vertices[i].position = cubeVertices[cornerIdx];
+        mesh->vertices[i].normal = (vec3){0.0f, 0.0f, 1.0f};
+        mesh->vertices[i].color = faceColors[faceIdx];
+    }
+	mesh->vertexCount = 24;
 }
 
 void createModel(Model* model) {
@@ -43,19 +62,27 @@ void createModel(Model* model) {
 	model->totalVertexCount = model->meshes[0].vertexCount;
 }
 
-void createGameObject(GameObject* object) {
-	createModel(&object->model);
+*/
+
+GameObjectPack pack;
+GameObject object;
+
+void createGameObject(GameObject* object, const char* modelPath) {
+	createModel(&object->model, modelPath);
 	object->position = (vec3){0,0,0};
 	object->rotation = (vec3){0,0,0};
 	object->scale = (vec3){1,1,1};
+	object->inPack = false;
+	object->packID = -1;
 }
 
 void addGameObject(GameObject* obj, GameObjectPack* objPack) {
     if (!obj->inPack) {
-        objPack->objects = realloc(objPack->objects, (objPack->objectCount + 1) * sizeof(GameObject*));
-        if (!objPack->objects) {
+        GameObject** resized = (GameObject**)realloc(objPack->objects, (objPack->objectCount + 1) * sizeof(GameObject*));
+        if (!resized) {
             return;
         }
+        objPack->objects = resized;
         objPack->objects[objPack->objectCount] = obj;
         obj->packID = objPack->objectCount;
         objPack->objectCount++;
@@ -67,23 +94,51 @@ Camera cam;
 
 void initRenderer() {
 	pack.objectCount = 0;
+	pack.objects = NULL;
 	cam.pitch = 0;
 	cam.yaw = 0;
-	cam.position = (vec3){0, 0, 0};
-	createGameObject(&object);
-	addGameObject(&object, &pack);
+	cam.position = (vec3){0, 0, inttof32(-4)};
+
+	if(!fatInitDefault()) {
+		printf("failed to init fat32\n");
+		while(1) swiWaitForVBlank();
+	}
+
+	//createGameObject(&object, "nitro:/test.obj");
+	//addGameObject(&object, &pack);
 }
+
+int32_t speed = 240;
+int8_t lookSpeed = 3;
 
 void handleCamera() {
 	scanKeys();
 	int held = keysHeld();
 	
-	if( held & KEY_LEFT) cam.yaw--;
-	if( held & KEY_RIGHT) cam.yaw++;
-	if( held & KEY_UP) cam.pitch++;
-	if( held & KEY_DOWN) cam.pitch--;
-	if( held & KEY_L) cam.position.z += .1;
-	if( held & KEY_R) cam.position.z -= .1;
+	if( held & KEY_LEFT) cam.yaw -= lookSpeed;
+	if( held & KEY_RIGHT) cam.yaw += lookSpeed;
+	if( held & KEY_UP) cam.pitch -= lookSpeed;
+	if( held & KEY_DOWN) cam.pitch += lookSpeed;
+
+	s16 angle = degreesToAngle(cam.yaw);
+
+	if(held & KEY_X) { // W
+		cam.position.x -= (sinLerp(angle) * speed) >> 12;
+		cam.position.z += (cosLerp(angle) * speed) >> 12;
+	}
+	if(held & KEY_B) { // S
+		cam.position.x += (sinLerp(angle) * speed) >> 12;
+		cam.position.z -= (cosLerp(angle) * speed) >> 12;
+	}
+
+	if(held & KEY_Y) { // A
+		cam.position.x -= (-cosLerp(angle) * speed) >> 12;
+		cam.position.z += (sinLerp(angle) * speed) >> 12;
+	}
+	if(held & KEY_A) { // D
+		cam.position.x += (-cosLerp(angle) * speed) >> 12;
+		cam.position.z -= (sinLerp(angle) * speed) >> 12;
+	}
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -92,35 +147,42 @@ void handleCamera() {
 
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glRotateY(cam.yaw);
 	glRotateX(cam.pitch);
-	glTranslatef(cam.position.x, cam.position.y, cam.position.z);
+	glRotateY(cam.yaw);
+	glTranslatef32(cam.position.x, cam.position.y, cam.position.z);
 
 
 }
 
 void render() {
 
+	printf("\np: %i y: %i\npos: %i %i %i", cam.pitch, cam.yaw, cam.position.x, cam.position.y, cam.position.z);
+
 	handleCamera();
+
+	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK);
 
 	for(int i = 0; i < pack.objectCount; i++) {
 		GameObject* obj = pack.objects[i];
+
+		glPushMatrix();
+		glTranslatef(obj->position.x, obj->position.y, obj->position.z);
 		glRotateX(obj->rotation.x);
 		glRotateY(obj->rotation.y);
 		glRotateZ(obj->rotation.z);
-		glTranslatef(obj->position.x, obj->position.y, obj->position.z);
-		Model* model = &obj->model;
-		for(int j = 0; j < model->meshCount; j++) {
-			Mesh* mesh = &model->meshes[i];
-			glBegin(GL_TRIANGLES);
-			for(int k = 0; k < mesh->vertexCount; k++) {
-				Vertex* vertex = &mesh->vertices[k];
-				glColor3f(vertex->color.x, vertex->color.y, vertex->color.z);
-				glNormal3f(vertex->normal.x, vertex->normal.y, vertex->normal.z);
-				glVertex3f(vertex->position.x, vertex->position.y, vertex->position.z);
-				printf("sdfjkdshflkd\n");
-			}
-			glEnd();
+		glScalef(obj->scale.x, obj->scale.y, obj->scale.z);
+
+		Model* mesh = &obj->model;
+		glBegin(GL_QUADS);
+		for(int k = 0; k < mesh->vertexCount; k++) {
+			Vertex* vertex = &mesh->vertices[k];
+			glColor3f(0, 32, 32);
+			glVertex3f(vertex->position.x, vertex->position.y, vertex->position.z);
 		}
+		glEnd();
 	}
+
+	glPopMatrix(1);
+	glFlush(0);
+
 }

@@ -2,7 +2,7 @@
 #include "math.h"
 
 typedef struct Camera {
-	float pitch;
-	float yaw;
+	int pitch;
+	int yaw;
 	vec3 position;
 } Camera;

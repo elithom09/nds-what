@@ -34,16 +34,10 @@ int main() {
 
 	initRenderer();
 
-	printf("\x1b[10;0HPress A to change culling");
-	printf("\n\nPress B to change Ortho vs Persp");
-	printf("\nLeft/Right/Up/Down to rotate");
-	printf("\nPress L and R to zoom");
-	printf("\nTouch screen to rotate cube");
-
 	//main loop
 	while (pmMainLoop()) {
-		render();
 		swiWaitForVBlank();
+		render();
 		while (GFX_STATUS & (1<<27)); // wait until the geometry engine is not busy
 		glFlush(0);
 	}
