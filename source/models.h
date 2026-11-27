@@ -1,4 +1,5 @@
 #include "math.h"
+#include "texture.h"
 #include <uthash.h>
 #include <stdbool.h>
 #include <nds.h>
@@ -27,7 +28,7 @@ typedef struct Model {
     int vertexCount;
 	uint16_t* indices;
     int indexCount;
-	//Texture* texture;
+	Texture texture;
 } Model;
 
 typedef struct GameObject {
@@ -44,4 +45,4 @@ typedef struct GameObjectPack {
 	int objectCount;
 } GameObjectPack;
 
-void createModel(Model* model, const char* path);//, Texture* texture);
+void createModel(Model* model, const char* path, const char* texturePath, int w, int h);

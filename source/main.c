@@ -7,12 +7,7 @@
 
 #include "nds/arm9/videoGL.h"
 #include <nds.h>
-
-#include "math.h"
 #include "renderer.h"
-
-#include <stdio.h>
-
 
 int main() {
 
@@ -23,6 +18,8 @@ int main() {
 	consoleDemoInit();
 
 	videoSetMode(MODE_0_3D);
+	vramSetBankA(VRAM_A_LCD);
+	vramSetBankB(VRAM_B_TEXTURE);
 
 	glInit();
 
@@ -37,9 +34,8 @@ int main() {
 	//main loop
 	while (pmMainLoop()) {
 		swiWaitForVBlank();
-		render();
 		while (GFX_STATUS & (1<<27)); // wait until the geometry engine is not busy
-		glFlush(0);
+		render();
 	}
 
 	return 0;

@@ -65,13 +65,14 @@ void createModel(Model* model) {
 */
 
 GameObjectPack pack;
-GameObject object;
+GameObject plane;
+GameObject mario;
 
-void createGameObject(GameObject* object, const char* modelPath) {
-	createModel(&object->model, modelPath);
-	object->position = (vec3){0,0,0};
-	object->rotation = (vec3){0,0,0};
-	object->scale = (vec3){floattof32(0.1), floattof32(0.1), floattof32(0.1)};
+void createGameObject(GameObject* object, const char* modelPath, const char* texturePath, int tw, int th, vec3 pos, vec3 rot, vec3 scl) {
+	createModel(&object->model, modelPath, texturePath, tw, th);
+	object->position = (vec3){floattof32(pos.x), floattof32(pos.y), floattof32(pos.z)};
+	object->rotation = (vec3){floattof32(rot.y), floattof32(rot.y), floattof32(rot.z)};
+	object->scale = (vec3){floattof32(scl.x), floattof32(scl.y), floattof32(scl.z)};
 	object->inPack = false;
 	object->packID = -1;
 }
@@ -99,13 +100,17 @@ void initRenderer() {
 	cam.yaw = 0;
 	cam.position = (vec3){0, 0, inttof32(-4)};
 
+	glEnable(GL_TEXTURE_2D);
+
 	if(!fatInitDefault()) {
 		printf("failed to init fat32\n");
 		while(1) swiWaitForVBlank();
 	}
 
-	createGameObject(&object, "fat:/table.obj");
-	addGameObject(&object, &pack);
+	createGameObject(&plane, "fat:/plane.obj", "fat:/grass1.img.bin", 64, 64, (vec3){0, 0, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
+	createGameObject(&mario, "fat:/mario.obj", "fat:/mario.img.bin", 256, 256, (vec3){0, 2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
+	addGameObject(&plane, &pack);
+	//addGameObject(&mario, &pack);
 }
 
 int32_t speed = 240;
@@ -121,6 +126,13 @@ void handleCamera() {
 	if( held & KEY_DOWN) cam.pitch += lookSpeed;
 
 	s16 angle = degreesToAngle(cam.yaw);
+
+	if(held & KEY_L) {
+		cam.position.y += speed;
+	}
+	if(held & KEY_R) {
+		cam.position.y -= speed;
+	}
 
 	if(held & KEY_X) { // W
 		cam.position.x -= (sinLerp(angle) * speed) >> 12;
@@ -143,7 +155,7 @@ void handleCamera() {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	gluPerspective(70, 256.0 / 192.0, 0.1, 10);
-	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_NONE );
+	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_NONE);
 
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
@@ -156,7 +168,7 @@ void handleCamera() {
 
 void render() {
 
-	printf("\rp: %i y: %i pos: %i %i %i", cam.pitch, cam.yaw, cam.position.x, cam.position.y, cam.position.z);
+	printf("\rp: %i y: %i %i %i %i", cam.pitch, cam.yaw, cam.position.x, cam.position.y, cam.position.z);
 	fflush(stdout);
 
 	handleCamera();
@@ -174,10 +186,12 @@ void render() {
 		glScalef32(obj->scale.x, obj->scale.y, obj->scale.z);
 
 		Model* mesh = &obj->model;
+		glBindTexture(GL_TEXTURE_2D, mesh->texture.id);
+		glColor3b(255, 255, 255);
 		glBegin(GL_TRIANGLES);
-		glColor3b(0, 255, 255);
 		for(int k = 0; k < mesh->indexCount; k++) {
     		Vertex* vertex = &mesh->vertices[mesh->indices[k]];
+			glTexCoord2t16(vertex->u, vertex->v);
     		glVertex3v16(vertex->x, vertex->y, vertex->z);
 		}
 		glEnd();

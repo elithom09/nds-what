@@ -1,11 +1,17 @@
 #include "nds/arm9/videoGL.h"
+#include "texture.h"
 #include <string.h>
 #define FAST_OBJ_IMPLEMENTATION
 #include <fast_obj.h>
 #include <uthash.h>
 #include "models.h"
 
-void createModel(Model* model, const char* path) {//, Texture* texture) {
+void createModel(Model* model, const char* path, const char* texturePath, int w, int h) {
+
+	memset(model, 0, sizeof(Model));
+
+	createTexture(&model->texture, texturePath, w, h);
+
     
     fastObjMesh* mesh = fast_obj_read(path);    
 
@@ -13,8 +19,6 @@ void createModel(Model* model, const char* path) {//, Texture* texture) {
         printf("unable to find model %s\n", path);
         while(1);
     }
-
-	memset(model, 0, sizeof(Model));
 
     model->indexCount = mesh->index_count;
     model->vertices = (Vertex*)malloc(mesh->index_count * sizeof(Vertex));
@@ -45,14 +49,11 @@ void createModel(Model* model, const char* path) {//, Texture* texture) {
 			newVertex.y = floattov16(mesh->positions[3 * key.p + 1]);
 			newVertex.z = floattov16(mesh->positions[3 * key.p + 2]);
 
-            //if exported w/o texcoords or normals
-            if (mesh->texcoord_count > 1) {
-                newVertex.u = floattot16(mesh->texcoords[2 * key.t + 0]);
-                newVertex.v = floattot16(mesh->texcoords[2 * key.t + 1]);
-            } else {
-                newVertex.u = 0;
-                newVertex.v = 0;
-            }
+			float u = mesh->texcoords[2 * key.t + 0];
+			float v = 1.0f - mesh->texcoords[2 * key.t + 1];
+
+			newVertex.u = floattot16(u * w);
+			newVertex.v = floattot16(v * h);
 
             if (mesh->normal_count > 1) {
                 newVertex.nx = floattov16(mesh->normals[3 * key.n + 0]);
@@ -85,7 +86,7 @@ void createModel(Model* model, const char* path) {//, Texture* texture) {
         free(currentEntry);
     }
 
-    //shrick vertex buffer to actual uniqueVertexCount
+    //shrink vertex buffer to actual uniqueVertexCount
     model->vertexCount = uniqueVertexCount;
     if (uniqueVertexCount > 0) {
         Vertex* shrunk = (Vertex*)realloc(model->vertices, uniqueVertexCount * sizeof(Vertex));
@@ -95,6 +96,5 @@ void createModel(Model* model, const char* path) {//, Texture* texture) {
     }
 
     fast_obj_destroy(mesh);
-    //model->texture = *texture;
 }
 
