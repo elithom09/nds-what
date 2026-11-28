@@ -23,7 +23,7 @@ void createTexture(Texture* tex, const char* path, int w, int h) {
 		while(1) swiWaitForVBlank();
 	}
 
-	size_t read = fread(pixels, 1, size, file);
+	fread(pixels, 1, size, file);
 	fclose(file);
 
 	DC_FlushRange(pixels, size);
@@ -36,13 +36,25 @@ void createTexture(Texture* tex, const char* path, int w, int h) {
 	switch(w) {
 		case 8:
 			texSize = TEXTURE_SIZE_8;
+		case 16:
+			texSize = TEXTURE_SIZE_16;
 		case 32:
 			texSize = TEXTURE_SIZE_32;
+		case 64:
+			texSize = TEXTURE_SIZE_64;
+		case 128:
+			texSize = TEXTURE_SIZE_128;
+		case 256:
+			texSize = TEXTURE_SIZE_256;
+		case 512:
+			texSize = TEXTURE_SIZE_512; 
+		case 1024:
+			texSize = TEXTURE_SIZE_1024;
+		default:
+			texSize = TEXTURE_SIZE_64;
 	}
 
-    int ok = glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, TEXTURE_SIZE_256, TEXTURE_SIZE_256, 0, TEXGEN_OFF | GL_TEXTURE_WRAP_S | GL_TEXTURE_WRAP_T, pixels);
-
-	//printf("tex %dx%d ok=%d id=%d\n", tex->w, tex->h, ok, tex->id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texSize, texSize, 0, TEXGEN_OFF | GL_TEXTURE_WRAP_S | GL_TEXTURE_WRAP_T, pixels);
 
     free(pixels);
 }

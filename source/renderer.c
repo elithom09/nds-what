@@ -102,15 +102,15 @@ void initRenderer() {
 
 	glEnable(GL_TEXTURE_2D);
 
-	if(!fatInitDefault()) {
+	if(!nitroFSInit(0)) {
 		printf("failed to init fat32\n");
 		while(1) swiWaitForVBlank();
 	}
 
-	createGameObject(&plane, "fat:/plane.obj", "fat:/grass1.img.bin", 64, 64, (vec3){0, 0, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
-	createGameObject(&mario, "fat:/mario.obj", "fat:/mario.img.bin", 256, 256, (vec3){0, 2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
+	createGameObject(&plane, "fat:/plane.obj", "fat:/grass1.img.bin", 64, 64, (vec3){0, -4, 0}, (vec3){0, 0, 0}, (vec3){5, 1, 5});
+	createGameObject(&mario, "nitro:/mario.obj", "nitro:/mario.img.bin", 128, 128, (vec3){0, 2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
 	addGameObject(&plane, &pack);
-	//addGameObject(&mario, &pack);
+	addGameObject(&mario, &pack);
 }
 
 int32_t speed = 240;
@@ -154,7 +154,7 @@ void handleCamera() {
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(70, 256.0 / 192.0, 0.1, 10);
+	gluPerspective(70, 256.0 / 192.0, 0.1, 100);
 	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_NONE);
 
 	glMatrixMode(GL_MODELVIEW);
@@ -163,12 +163,11 @@ void handleCamera() {
 	glRotateY(cam.yaw);
 	glTranslatef32(cam.position.x, cam.position.y, cam.position.z);
 
-
 }
 
 void render() {
 
-	printf("\rp: %i y: %i %i %i %i", cam.pitch, cam.yaw, cam.position.x, cam.position.y, cam.position.z);
+	printf("\rp: %i y: %i %f %f %f", cam.pitch, cam.yaw, f32tofloat(cam.position.x), f32tofloat(cam.position.y), f32tofloat(cam.position.z));
 	fflush(stdout);
 
 	handleCamera();
