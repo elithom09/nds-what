@@ -20,6 +20,7 @@ int main() {
 	videoSetMode(MODE_0_3D);
 	vramSetBankA(VRAM_A_LCD);
 	vramSetBankB(VRAM_B_TEXTURE);
+	vramSetBankC(VRAM_C_TEXTURE);
 
 	glInit();
 

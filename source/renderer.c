@@ -103,12 +103,12 @@ void initRenderer() {
 	glEnable(GL_TEXTURE_2D);
 
 	if(!nitroFSInit(0)) {
-		printf("failed to init fat32\n");
+		printf("failed to init nitrofs\n");
 		while(1) swiWaitForVBlank();
 	}
 
-	createGameObject(&plane, "fat:/plane.obj", "fat:/grass1.img.bin", 64, 64, (vec3){0, -4, 0}, (vec3){0, 0, 0}, (vec3){5, 1, 5});
-	createGameObject(&mario, "nitro:/mario.obj", "nitro:/mario.img.bin", 128, 128, (vec3){0, 2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
+	createGameObject(&mario, "nitro:/mario.obj", "nitro:/mario.img.bin", 256, 256, (vec3){0, 2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
+	createGameObject(&plane, "nitro:/plane.obj", "nitro:/grass1.img.bin", 128, 128, (vec3){0, -4, 0}, (vec3){0, 0, 0}, (vec3){5, 1, 5});
 	addGameObject(&plane, &pack);
 	addGameObject(&mario, &pack);
 }
@@ -167,8 +167,8 @@ void handleCamera() {
 
 void render() {
 
-	printf("\rp: %i y: %i %f %f %f", cam.pitch, cam.yaw, f32tofloat(cam.position.x), f32tofloat(cam.position.y), f32tofloat(cam.position.z));
-	fflush(stdout);
+	//printf("\rp: %i y: %i %f %f %f", cam.pitch, cam.yaw, f32tofloat(cam.position.x), f32tofloat(cam.position.y), f32tofloat(cam.position.z));
+	//fflush(stdout);
 
 	handleCamera();
 
