@@ -98,3 +98,26 @@ void createModel(Model* model, const char* path, const char* texturePath, int w,
     fast_obj_destroy(mesh);
 }
 
+void createGameObject(GameObject* object, const char* modelPath, const char* texturePath, int tw, int th, vec3 pos, vec3 rot, vec3 scl) {
+	createModel(&object->model, modelPath, texturePath, tw, th);
+	object->position = (vec3){pos.x, pos.y, pos.z};
+	object->rotation = (vec3){rot.y, rot.y, rot.z};
+	object->scale = (vec3){scl.x, scl.y, scl.z};
+	object->inPack = false;
+	object->packID = -1;
+}
+
+void addGameObject(GameObject* obj, GameObjectPack* objPack) {
+    if (!obj->inPack) {
+        GameObject** resized = (GameObject**)realloc(objPack->objects, (objPack->objectCount + 1) * sizeof(GameObject*));
+        if (!resized) {
+            return;
+        }
+        objPack->objects = resized;
+        objPack->objects[objPack->objectCount] = obj;
+        obj->packID = objPack->objectCount;
+        objPack->objectCount++;
+        obj->inPack = true;
+    }
+}
+

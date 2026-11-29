@@ -1,15 +1,14 @@
-/*---------------------------------------------------------------------------------
-
-	Box test to demonstrate 3D bounding box es.  also shows the effect of culling and
-	clipping on vertex usage
-*--------------------------------------------------------------------------------*/
-
 
 #include "nds/arm9/videoGL.h"
 #include <nds.h>
+#include <filesystem.h>
+#include <stdio.h>
 #include "renderer.h"
+#include "scenes.h"
 
 int main() {
+
+	extern Scene mainScene;
 
 	defaultExceptionHandler();
 
@@ -22,6 +21,11 @@ int main() {
 	vramSetBankB(VRAM_B_TEXTURE);
 	vramSetBankC(VRAM_C_TEXTURE);
 
+	if(!nitroFSInit(0)) {
+		printf("failed to init nitrofs\n");
+		while(1) swiWaitForVBlank();
+	}
+
 	glInit();
 
 	glClearColor(1,1,1,31); // BG must be opaque for AA to work
@@ -32,12 +36,16 @@ int main() {
 
 	initRenderer();
 
+	loadInitialScene(&mainScene);
+
 	//main loop
 	while (pmMainLoop()) {
 		swiWaitForVBlank();
 		while (GFX_STATUS & (1<<27)); // wait until the geometry engine is not busy
-		render();
+		mainScene.update();
 	}
+
+	mainScene.dispose();
 
 	return 0;
 }
