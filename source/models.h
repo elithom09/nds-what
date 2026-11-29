@@ -8,7 +8,7 @@
 typedef struct Vertex {
     v16 x, y, z;
     t16 u, v;
-    v16 nx, ny, nz;
+    v10 nx, ny, nz;
 } Vertex;
 
 typedef struct VertexKey {

@@ -3,6 +3,7 @@
 #include "nds/arm9/input.h"
 #include "nds/arm9/math.h"
 #include "nds/arm9/trig_lut.h"
+#include "nds/arm9/video.h"
 #include "nds/arm9/videoGL.h"
 #include <nds.h>
 #include <filesystem.h>
@@ -107,8 +108,8 @@ void initRenderer() {
 		while(1) swiWaitForVBlank();
 	}
 
-	createGameObject(&mario, "nitro:/mario.obj", "nitro:/mario.img.bin", 256, 256, (vec3){0, 2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
-	createGameObject(&plane, "nitro:/plane.obj", "nitro:/grass1.img.bin", 128, 128, (vec3){0, -4, 0}, (vec3){0, 0, 0}, (vec3){5, 1, 5});
+	createGameObject(&mario, "nitro:/mario.obj", "nitro:/mario.img.bin", 256, 256, (vec3){0, -2, 0}, (vec3){0, 0, 0}, (vec3){1, 1, 1});
+	createGameObject(&plane, "nitro:/plane.obj", "nitro:/grass1.img.bin", 64, 64, (vec3){0, -4, 0}, (vec3){0, 0, 0}, (vec3){5, 1, 5});
 	addGameObject(&plane, &pack);
 	addGameObject(&mario, &pack);
 }
@@ -172,7 +173,15 @@ void render() {
 
 	handleCamera();
 
-	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK);
+	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK | POLY_FORMAT_LIGHT0);
+
+	glLight(0, RGB15(31, 31, 31), floattov10(0.4f), floattov10(-0.8f), floattov10(-0.4f));
+
+	glMaterialf(GL_AMBIENT, RGB15(10, 10, 10));
+    glMaterialf(GL_DIFFUSE, RGB15(21, 21, 21));
+    glMaterialf(GL_SPECULAR, RGB15(0, 0, 0));
+    glMaterialf(GL_EMISSION, RGB15(0, 0, 0));
+
 
 	for(int i = 0; i < pack.objectCount; i++) {
 		GameObject* obj = pack.objects[i];
@@ -191,6 +200,7 @@ void render() {
 		for(int k = 0; k < mesh->indexCount; k++) {
     		Vertex* vertex = &mesh->vertices[mesh->indices[k]];
 			glTexCoord2t16(vertex->u, vertex->v);
+			glNormal(NORMAL_PACK(vertex->nx, vertex->ny, vertex->nz));
     		glVertex3v16(vertex->x, vertex->y, vertex->z);
 		}
 		glEnd();

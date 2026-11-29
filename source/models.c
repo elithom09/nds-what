@@ -56,13 +56,13 @@ void createModel(Model* model, const char* path, const char* texturePath, int w,
 			newVertex.v = floattot16(v * h);
 
             if (mesh->normal_count > 1) {
-                newVertex.nx = floattov16(mesh->normals[3 * key.n + 0]);
-                newVertex.ny = floattov16(mesh->normals[3 * key.n + 1]);
-                newVertex.nz = floattov16(mesh->normals[3 * key.n + 2]);
+                newVertex.nx = floattov10(mesh->normals[3 * key.n + 0]);
+                newVertex.ny = floattov10(mesh->normals[3 * key.n + 1]);
+                newVertex.nz = floattov10(mesh->normals[3 * key.n + 2]);
             } else {
 				newVertex.nx = 0;
 				newVertex.ny = 0;
-				newVertex.nz = 1;
+				newVertex.nz = floattov10(1);
 
             }
 
