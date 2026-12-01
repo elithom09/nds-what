@@ -45,6 +45,7 @@ typedef struct GameObjectPack {
 	int objectCount;
 } GameObjectPack;
 
-void createModel(Model* model, const char* path, const char* texturePath, int w, int h);
+void createModel(Model* model, const char* path, int tw, int th);
 void createGameObject(GameObject* object, const char* modelPath, const char* texturePath, int tw, int th, vec3 pos, vec3 rot, vec3 scl);
+void createGameObjectTexture(GameObject* object, const char* modelPath, Texture* tex, int tw, int th, vec3 pos, vec3 rot, vec3 scl);
 void addGameObject(GameObject* obj, GameObjectPack* objPack);

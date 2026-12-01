@@ -3,39 +3,22 @@
 #include <stdio.h>
 #include <nds/arm9/videoGL.h>
 #include "texture.h"
+#include "util.h"
 
 void createTexture(Texture* tex, const char* path, int w, int h) {
     memset(tex, 0, sizeof(Texture));
 	tex->w = w;
 	tex->h = h;
 
-   	FILE* file = fopen(path, "rb");
-	if(!file) {
-		printf("failed to open texture - %s\n", path);
-		while(1) swiWaitForVBlank();
-	}
 
 	size_t size = w * h * sizeof(uint16_t);
-	uint16_t* pixels = (uint16_t*)malloc(size);
+	uint16_t* pixels = (uint16_t*)loadFileBinary(path);
 
-	fseek(file, 0, SEEK_END);
-	long fileSize = ftell(file);
-	rewind(file);
-
-	if (fileSize != (long)size) {
-    	printf("size mismatch: file=%ld expected=%zu\n", fileSize, size);
-    	fclose(file);
+	if (getFileSize(path) != size) {
+    	printf("size mismatch: file=%zu expected=%zu\ncheck resolution\n", getFileSize(path), size);
     	while (1) swiWaitForVBlank();
 	}
 	
-	if(!pixels) {
-		printf("out of memory loading %s\n", path);
-		while(1) swiWaitForVBlank();
-	}
-
-	fread(pixels, 1, size, file);
-	fclose(file);
-
 	DC_FlushRange(pixels, size);
 
     glGenTextures(1, &tex->id);

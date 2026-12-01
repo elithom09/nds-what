@@ -19,19 +19,50 @@ void initRenderer() {
 
 }
 
-int32_t speed = 240;
-int8_t lookSpeed = 3;
+int32_t speed = 24;
+int16_t maxLookSpeed = 175;
+int16_t lookAccelSpeed = 15;
+int16_t lookUpSpeed = 0;
+int16_t lookDownSpeed = 0;
+int16_t lookLeftSpeed = 0;
+int16_t lookRightSpeed = 0;
 
 void handleCamera(Camera* cam) {
 	scanKeys();
 	int held = keysHeld();
 	
-	if( held & KEY_LEFT) cam->yaw -= lookSpeed;
-	if( held & KEY_RIGHT) cam->yaw += lookSpeed;
-	if( held & KEY_UP) cam->pitch -= lookSpeed;
-	if( held & KEY_DOWN) cam->pitch += lookSpeed;
+	if( held & KEY_Y && lookLeftSpeed < maxLookSpeed) {
+		lookLeftSpeed += lookAccelSpeed;
+	}
+	if( held & KEY_A && lookRightSpeed < maxLookSpeed) {
+	   	lookRightSpeed += lookAccelSpeed;
+	}
+	if( held & KEY_X && lookUpSpeed < maxLookSpeed) {
+		lookUpSpeed += lookAccelSpeed;
+	}
+	if( held & KEY_B && lookDownSpeed < maxLookSpeed) {
+		lookDownSpeed += lookAccelSpeed;
+	}
 
-	s16 angle = degreesToAngle(cam->yaw);
+	if(!(held & KEY_Y) && lookLeftSpeed != 0) {
+		lookLeftSpeed -= lookAccelSpeed;
+	}
+	if(!(held & KEY_A) && lookRightSpeed != 0) {
+	   	lookRightSpeed -= lookAccelSpeed;
+	}
+	if(!(held & KEY_X) && lookUpSpeed != 0) {
+		lookUpSpeed -= lookAccelSpeed;
+	}
+	if(!(held & KEY_B) && lookDownSpeed != 0) {
+		lookDownSpeed -= lookAccelSpeed;
+	}
+
+	cam->yaw += lookRightSpeed;
+	cam->yaw -= lookLeftSpeed;
+	cam->pitch -= lookUpSpeed;
+	cam->pitch += lookDownSpeed;
+
+	s16 angle = cam->yaw;
 
 	if(held & KEY_L) {
 		cam->position.y += speed;
@@ -40,33 +71,33 @@ void handleCamera(Camera* cam) {
 		cam->position.y -= speed;
 	}
 
-	if(held & KEY_X) { // W
+	if(held & KEY_UP) { // W
 		cam->position.x -= (sinLerp(angle) * speed) >> 12;
 		cam->position.z += (cosLerp(angle) * speed) >> 12;
 	}
-	if(held & KEY_B) { // S
+	if(held & KEY_DOWN) { // S
 		cam->position.x += (sinLerp(angle) * speed) >> 12;
 		cam->position.z -= (cosLerp(angle) * speed) >> 12;
 	}
 
-	if(held & KEY_Y) { // A
+	if(held & KEY_LEFT) { // A
 		cam->position.x -= (-cosLerp(angle) * speed) >> 12;
 		cam->position.z += (sinLerp(angle) * speed) >> 12;
 	}
-	if(held & KEY_A) { // D
+	if(held & KEY_RIGHT) { // D
 		cam->position.x += (-cosLerp(angle) * speed) >> 12;
 		cam->position.z -= (sinLerp(angle) * speed) >> 12;
 	}
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(70, 256.0 / 192.0, 0.1, 100);
+	gluPerspective(70, 256.0 / 192.0, 0.01, 100);
 	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_NONE);
 
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	glRotateX(cam->pitch);
-	glRotateY(cam->yaw);
+	glRotateXi(cam->pitch);
+	glRotateYi(cam->yaw);
 	glTranslatef32(cam->position.x, cam->position.y, cam->position.z);
 
 }
@@ -76,9 +107,7 @@ void render(GameObjectPack* pack) {
 	//printf("\rp: %i y: %i %f %f %f", cam.pitch, cam.yaw, f32tofloat(cam.position.x), f32tofloat(cam.position.y), f32tofloat(cam.position.z));
 	//fflush(stdout);
 
-	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK | POLY_FORMAT_LIGHT0);
-
-	glLight(0, RGB15(31, 31, 31), floattov10(0.4f), floattov10(-0.8f), floattov10(-0.4f));
+	glPolyFmt(POLY_ALPHA(31) | POLY_CULL_BACK | POLY_FORMAT_LIGHT0 | POLY_FORMAT_LIGHT1 | POLY_FORMAT_LIGHT2);
 
 	glMaterialf(GL_AMBIENT, RGB15(10, 10, 10));
     glMaterialf(GL_DIFFUSE, RGB15(21, 21, 21));
@@ -91,14 +120,14 @@ void render(GameObjectPack* pack) {
 
 		glPushMatrix();
 		glTranslatef32(obj->position.x, obj->position.y, obj->position.z);
-		glRotateX(obj->rotation.x);
-		glRotateY(obj->rotation.y);
-		glRotateZ(obj->rotation.z);
+		glRotateXi(obj->rotation.x);
+		glRotateYi(obj->rotation.y);
+		glRotateZi(obj->rotation.z);
 		glScalef32(obj->scale.x, obj->scale.y, obj->scale.z);
 
 		Model* mesh = &obj->model;
 		glBindTexture(GL_TEXTURE_2D, mesh->texture.id);
-		//glColor3b(255, 255, 255);
+		glColor3b(0, 0, 0);
 		glBegin(GL_TRIANGLES);
 		for(int k = 0; k < mesh->indexCount; k++) {
     		Vertex* vertex = &mesh->vertices[mesh->indices[k]];

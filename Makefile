@@ -7,9 +7,9 @@ $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>dev
 endif
 
 # These set the information text in the nds file
-#GAME_TITLE     := My Wonderful Homebrew
-#GAME_SUBTITLE1 := built with devkitARM
-#GAME_SUBTITLE2 := http://devitpro.org
+GAME_TITLE     := NDS Homebrew Thing
+GAME_SUBTITLE1 := Eli Thomas
+GAME_SUBTITLE2 := built with devKitArm
 
 include $(DEVKITARM)/ds_rules
 
@@ -29,9 +29,9 @@ BUILD    := build
 SOURCES  := source
 INCLUDES := ./deps/include
 DATA     := 
-GRAPHICS :=
+GRAPHICS := #./card/img
 AUDIO    :=
-ICON     :=
+ICON     := icon.bmp
 
 # specify a directory which contains the nitro filesystem
 # this is relative to the Makefile

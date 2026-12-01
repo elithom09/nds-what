@@ -6,12 +6,9 @@
 #include <uthash.h>
 #include "models.h"
 
-void createModel(Model* model, const char* path, const char* texturePath, int w, int h) {
+void createModel(Model* model, const char* path, int tw, int th) {
 
 	memset(model, 0, sizeof(Model));
-
-	createTexture(&model->texture, texturePath, w, h);
-
     
     fastObjMesh* mesh = fast_obj_read(path);    
 
@@ -45,15 +42,16 @@ void createModel(Model* model, const char* path, const char* texturePath, int w,
 
        if (!entry) {
             Vertex newVertex;
-            newVertex.x = floattov16(mesh->positions[3 * key.p + 0]);
-			newVertex.y = floattov16(mesh->positions[3 * key.p + 1]);
-			newVertex.z = floattov16(mesh->positions[3 * key.p + 2]);
+            const float MODEL_SCALE = 0.1f;
+			newVertex.x = floattov16(mesh->positions[3 * key.p + 0] * MODEL_SCALE);
+			newVertex.y = floattov16(mesh->positions[3 * key.p + 1] * MODEL_SCALE);
+			newVertex.z = floattov16(mesh->positions[3 * key.p + 2] * MODEL_SCALE);
 
 			float u = mesh->texcoords[2 * key.t + 0];
 			float v = 1.0f - mesh->texcoords[2 * key.t + 1];
 
-			newVertex.u = floattot16(u * w);
-			newVertex.v = floattot16(v * h);
+			newVertex.u = floattot16(u * tw);
+			newVertex.v = floattot16(v * th);
 
             if (mesh->normal_count > 1) {
                 newVertex.nx = floattov10(mesh->normals[3 * key.n + 0]);
@@ -63,7 +61,6 @@ void createModel(Model* model, const char* path, const char* texturePath, int w,
 				newVertex.nx = 0;
 				newVertex.ny = 0;
 				newVertex.nz = floattov10(1);
-
             }
 
             model->vertices[uniqueVertexCount] = newVertex;
@@ -99,9 +96,23 @@ void createModel(Model* model, const char* path, const char* texturePath, int w,
 }
 
 void createGameObject(GameObject* object, const char* modelPath, const char* texturePath, int tw, int th, vec3 pos, vec3 rot, vec3 scl) {
-	createModel(&object->model, modelPath, texturePath, tw, th);
+	createModel(&object->model, modelPath, tw, th);
+	createTexture(&object->model.texture, texturePath, tw, th);
 	object->position = (vec3){pos.x, pos.y, pos.z};
-	object->rotation = (vec3){rot.y, rot.y, rot.z};
+	object->rotation = (vec3){rot.x, rot.y, rot.z};
+	object->scale = (vec3){scl.x, scl.y, scl.z};
+	object->inPack = false;
+	object->packID = -1;
+}
+
+void createGameObjectTexture(GameObject* object, const char* modelPath, Texture* tex, int tw, int th, vec3 pos, vec3 rot, vec3 scl) {
+	createModel(&object->model, modelPath, tw, th);
+	object->model.texture.id = tex->id;
+	object->model.texture.w = tex->w;
+	object->model.texture.h = tex->h;
+	object->model.texture.channels = tex->channels;
+	object->position = (vec3){pos.x, pos.y, pos.z};
+	object->rotation = (vec3){rot.x, rot.y, rot.z};
 	object->scale = (vec3){scl.x, scl.y, scl.z};
 	object->inPack = false;
 	object->packID = -1;
