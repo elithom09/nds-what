@@ -35,7 +35,7 @@ static void initScene() {
 
 	mainScene.camera = &cam;
 
-	cam.pitch = 0; cam.yaw = 0; cam.position = (vec3){0, floattof32(-0.2), inttof32(0)};
+	cam.pitch = 0; cam.yaw = 0; cam.position = (vec3){0, 3501, inttof32(0)};
 
 	createTexture(&basicColors, "nitro:/hyvee/colors.img.bin", 8, 8);
 	createGameObjectTexture(&registers, "nitro:/hyvee/Registers.obj", &basicColors, 8, 8, (vec3){0, 0, 0}, (vec3){0, 0, 0}, (vec3){inttof32(1), inttof32(1), inttof32(1)});
@@ -67,6 +67,9 @@ static void initScene() {
 }
 
 static void updateScene() {
+
+	printf("\r%i %i %i", cam.position.x, cam.position.y, cam.position.z);
+	fflush(stdout);
 
 	glLight(0, RGB15(20, 20, 20), floattov10(0.0f),   floattov10(-0.8f), floattov10(-0.6f));
 

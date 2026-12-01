@@ -20,13 +20,29 @@ void initRenderer() {
 
 }
 
-int32_t speed = 120;
 int16_t maxLookSpeed = 175;
 int16_t lookAccelSpeed = 15;
 int16_t lookUpSpeed = 0;
 int16_t lookDownSpeed = 0;
 int16_t lookLeftSpeed = 0;
 int16_t lookRightSpeed = 0;
+
+
+int32_t maxSpeed = 120;
+int16_t accel = 15;
+int16_t verticalSpeed = 0;
+int16_t forwardSpeed = 0;
+int16_t rightSpeed = 0;
+
+const int32_t groundY = 3200;
+const int32_t jumpForce = 220;
+const int32_t gravity = -14;
+
+bool flying = false;
+
+void setFlying(bool value) {
+	flying = value;
+}
 
 void handleCamera(Camera* cam, GameObjectPack* pack) {
 	scanKeys();
@@ -38,26 +54,11 @@ void handleCamera(Camera* cam, GameObjectPack* pack) {
 	if( held & KEY_A && lookRightSpeed < maxLookSpeed) {
 	   	lookRightSpeed += lookAccelSpeed;
 	}
-	/*
-	if( held & KEY_X && lookUpSpeed < maxLookSpeed) {
-		lookUpSpeed += lookAccelSpeed;
-	}
-	if( held & KEY_B && lookDownSpeed < maxLookSpeed) {
-		lookDownSpeed += lookAccelSpeed;
-	}
-	*/
-
 	if(!(held & KEY_Y) && lookLeftSpeed != 0) {
 		lookLeftSpeed -= lookAccelSpeed;
 	}
 	if(!(held & KEY_A) && lookRightSpeed != 0) {
 	   	lookRightSpeed -= lookAccelSpeed;
-	}
-	if(!(held & KEY_X) && lookUpSpeed != 0) {
-		lookUpSpeed -= lookAccelSpeed;
-	}
-	if(!(held & KEY_B) && lookDownSpeed != 0) {
-		lookDownSpeed -= lookAccelSpeed;
 	}
 
 	cam->yaw += lookRightSpeed;
@@ -67,36 +68,72 @@ void handleCamera(Camera* cam, GameObjectPack* pack) {
 
 	s16 angle = cam->yaw;
 
-	if(held & KEY_L) {
-		cam->position.y -= speed;
-	}
-	if(held & KEY_R) {
-		cam->position.y += speed;
+	if(flying) {
+		if(held & KEY_L) {
+			cam->position.y -= 60;
+		}
+		if(held & KEY_R) {
+			cam->position.y += 60;
+		}
+		if( held & KEY_X && lookUpSpeed < maxLookSpeed) {
+			lookUpSpeed += lookAccelSpeed;
+		}
+		if( held & KEY_B && lookDownSpeed < maxLookSpeed) {
+			lookDownSpeed += lookAccelSpeed;
+		}
+		if(!(held & KEY_X) && lookUpSpeed != 0) {
+			lookUpSpeed -= lookAccelSpeed;
+		}
+		if(!(held & KEY_B) && lookDownSpeed != 0) {
+			lookDownSpeed -= lookAccelSpeed;
+		}
+	} else {
+		if ((held & KEY_B) && cam->position.y <= groundY) {
+			verticalSpeed = jumpForce;
+		}
+
+		cam->position.y += verticalSpeed;
+		if (cam->position.y > groundY) {
+			verticalSpeed += gravity;
+		} else {
+			cam->position.y = groundY;
+			verticalSpeed = 0;
+		}
 	}
 
 	vec3 lastCamPos = cam->position;
 
-	if(held & KEY_UP) { // W
-		cam->position.x += (sinLerp(angle) * speed) >> 12;
-		cam->position.z -= (cosLerp(angle) * speed) >> 12;
-	}
-	if(held & KEY_DOWN) { // S
-		cam->position.x -= (sinLerp(angle) * speed) >> 12;
-		cam->position.z += (cosLerp(angle) * speed) >> 12;
-	}
-
-	if(held & KEY_LEFT) { // A
-		cam->position.x += (-cosLerp(angle) * speed) >> 12;
-		cam->position.z -= (sinLerp(angle) * speed) >> 12;
-	}
-	if(held & KEY_RIGHT) { // D
-		cam->position.x -= (-cosLerp(angle) * speed) >> 12;
-		cam->position.z += (sinLerp(angle) * speed) >> 12;
+	if (held & KEY_UP) {
+    	forwardSpeed += accel;
+    	if (forwardSpeed > maxSpeed) forwardSpeed = maxSpeed;
+	} else if (held & KEY_DOWN) {
+	    forwardSpeed -= accel;
+    	if (forwardSpeed < -maxSpeed) forwardSpeed = -maxSpeed;
+	} else {
+    	if (forwardSpeed > accel) forwardSpeed -= accel;
+	    else if (forwardSpeed < -accel) forwardSpeed += accel;
+    	else forwardSpeed = 0;
 	}
 
+	if (held & KEY_RIGHT) {
+    	rightSpeed += accel;
+   		if (rightSpeed > maxSpeed) rightSpeed = maxSpeed;
+	} else if (held & KEY_LEFT) {
+    	rightSpeed -= accel;
+    	if (rightSpeed < -maxSpeed) rightSpeed = -maxSpeed;
+	} else {
+    	if (rightSpeed > accel) rightSpeed -= accel;
+    	else if (rightSpeed < -accel) rightSpeed += accel;
+    	else rightSpeed = 0;
+	}
 
+	cam->position.x += (sinLerp(angle) * forwardSpeed) >> 12;
+	cam->position.z -= (cosLerp(angle) * forwardSpeed) >> 12;
 
-	resolveCollisions(&cam->position, lastCamPos, pack);
+	cam->position.x -= (-cosLerp(angle) * rightSpeed) >> 12;
+	cam->position.z += (sinLerp(angle) * rightSpeed) >> 12;
+
+	if(!flying) resolveCollisions(&cam->position, lastCamPos, pack);
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
