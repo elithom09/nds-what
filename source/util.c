@@ -5,6 +5,21 @@
 #include <stdio.h>
 #include <nds.h>
 
+struct mallinfo mi;
+
+size_t getTotalHeap() {
+	mi = mallinfo();
+	return (size_t)(getHeapLimit() - getHeapStart());
+}
+
+size_t getUsedHeap() {
+	return (size_t)mi.uordblks;
+}
+
+size_t getFreeHeap() {
+	return (size_t)(getHeapLimit() - getHeapStart()) - (size_t)mi.uordblks;
+}
+
 char* loadFileText(const char* path) {
 	FILE* file = fopen(path, "r");
 	if(!file) {

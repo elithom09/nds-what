@@ -5,6 +5,13 @@
 #include <nds.h>
 #pragma once
 
+#define MODEL_SCALE 0.5
+
+typedef struct AABB {
+	vec3 min;
+	vec3 max;
+} AABB;
+
 typedef struct Vertex {
     v16 x, y, z;
     t16 u, v;
@@ -29,6 +36,8 @@ typedef struct Model {
 	uint16_t* indices;
     int indexCount;
 	Texture texture;
+	AABB* colliders;
+	int colliderCount;
 } Model;
 
 typedef struct GameObject {

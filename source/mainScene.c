@@ -1,9 +1,11 @@
-#include "calico/gba/keypad.h"
 #include "models.h"
 #include "nds/arm9/math.h"
 #include "nds/arm9/videoGL.h"
 #include "renderer.h"
+#include "util.h"
 #include "math.h"
+#include "soundbank.h"
+#include <maxmod9.h>
 #include <stdio.h>
 #include "scenes.h"
 #include "texture.h"
@@ -56,21 +58,20 @@ static void initScene() {
 	addGameObject(&shelves, &pack);
 	addGameObject(&walls, &pack);
 	addGameObject(&registers, &pack);
+
+	mmInitDefault("nitro:/audio/soundbank.bin");
+	mmLoad(MOD_GSLINGER);
+	//mmStart(MOD_GSLINGER, MM_PLAY_LOOP);
 	
 
 }
 
 static void updateScene() {
 
-	printf("\r%i %i %i", cam.position.x, cam.position.y, cam.position.z);
-	fflush(stdout);
-
 	glLight(0, RGB15(20, 20, 20), floattov10(0.0f),   floattov10(-0.8f), floattov10(-0.6f));
 
-	// Light 1: Back-Right (120°) -> shining down, left (-X), and forward (+Z)
 	glLight(1, RGB15(20, 20, 20), floattov10(-0.52f), floattov10(-0.8f), floattov10(0.3f));
 
-	// Light 2: Back-Left (240°) -> shining down, right (+X), and forward (+Z)
 	glLight(2, RGB15(20, 20, 20), floattov10(0.52f),  floattov10(-0.8f), floattov10(0.3f));
 
 	ben.rotation.z += 300;

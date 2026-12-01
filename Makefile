@@ -7,9 +7,9 @@ $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>dev
 endif
 
 # These set the information text in the nds file
-GAME_TITLE     := NDS Homebrew Thing
-GAME_SUBTITLE1 := Eli Thomas
-GAME_SUBTITLE2 := built with devKitArm
+GAME_TITLE     := HyVee DS
+GAME_SUBTITLE1 := bunguloj studios
+GAME_SUBTITLE2 :=
 
 include $(DEVKITARM)/ds_rules
 
@@ -30,8 +30,8 @@ SOURCES  := source
 INCLUDES := ./deps/include
 DATA     := 
 GRAPHICS := #./card/img
-AUDIO    :=
-ICON     := icon.bmp
+AUDIO    := 
+ICON     := icon.gif
 
 # specify a directory which contains the nitro filesystem
 # this is relative to the Makefile
@@ -51,7 +51,7 @@ LDFLAGS   = -specs=ds_arm9.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project (order is important)
 #---------------------------------------------------------------------------------
-LIBS := -lnds9
+LIBS := -lmm9 -lnds9
 
 # automatigically add libraries for NitroFS
 ifneq ($(strip $(NITRO)),)

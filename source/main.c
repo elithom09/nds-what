@@ -17,8 +17,6 @@ int main(int argc, char** argv) {
 
 	lcdMainOnTop();
 
-	printf("nds thing\n\n");
-
 	videoSetMode(MODE_0_3D);
 	vramSetBankA(VRAM_A_LCD);
 	vramSetBankB(VRAM_B_TEXTURE);
@@ -29,6 +27,8 @@ int main(int argc, char** argv) {
     vramSetBankH(VRAM_H_SUB_BG);
 
     consoleInit(NULL, 0, BgType_Text4bpp, BgSize_T_256x256, 15, 0, false, true);
+
+	printf("nds thing\n\n");
 
 	if (!nitroFSInit(NULL)) {
     	printf("failed to init nitrofs\n");

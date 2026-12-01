@@ -42,7 +42,6 @@ void createModel(Model* model, const char* path, int tw, int th) {
 
        if (!entry) {
             Vertex newVertex;
-            const float MODEL_SCALE = 0.1f;
 			newVertex.x = floattov16(mesh->positions[3 * key.p + 0] * MODEL_SCALE);
 			newVertex.y = floattov16(mesh->positions[3 * key.p + 1] * MODEL_SCALE);
 			newVertex.z = floattov16(mesh->positions[3 * key.p + 2] * MODEL_SCALE);
