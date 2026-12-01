@@ -5,6 +5,7 @@
 #include "nds/arm9/trig_lut.h"
 #include "nds/arm9/video.h"
 #include "nds/arm9/videoGL.h"
+#include "collision.h"
 #include <nds.h>
 #include <filesystem.h>
 #include <fat.h>
@@ -19,7 +20,7 @@ void initRenderer() {
 
 }
 
-int32_t speed = 24;
+int32_t speed = 120;
 int16_t maxLookSpeed = 175;
 int16_t lookAccelSpeed = 15;
 int16_t lookUpSpeed = 0;
@@ -27,7 +28,7 @@ int16_t lookDownSpeed = 0;
 int16_t lookLeftSpeed = 0;
 int16_t lookRightSpeed = 0;
 
-void handleCamera(Camera* cam) {
+void handleCamera(Camera* cam, GameObjectPack* pack) {
 	scanKeys();
 	int held = keysHeld();
 	
@@ -37,12 +38,14 @@ void handleCamera(Camera* cam) {
 	if( held & KEY_A && lookRightSpeed < maxLookSpeed) {
 	   	lookRightSpeed += lookAccelSpeed;
 	}
+	/*
 	if( held & KEY_X && lookUpSpeed < maxLookSpeed) {
 		lookUpSpeed += lookAccelSpeed;
 	}
 	if( held & KEY_B && lookDownSpeed < maxLookSpeed) {
 		lookDownSpeed += lookAccelSpeed;
 	}
+	*/
 
 	if(!(held & KEY_Y) && lookLeftSpeed != 0) {
 		lookLeftSpeed -= lookAccelSpeed;
@@ -65,29 +68,35 @@ void handleCamera(Camera* cam) {
 	s16 angle = cam->yaw;
 
 	if(held & KEY_L) {
-		cam->position.y += speed;
-	}
-	if(held & KEY_R) {
 		cam->position.y -= speed;
 	}
+	if(held & KEY_R) {
+		cam->position.y += speed;
+	}
+
+	vec3 lastCamPos = cam->position;
 
 	if(held & KEY_UP) { // W
-		cam->position.x -= (sinLerp(angle) * speed) >> 12;
-		cam->position.z += (cosLerp(angle) * speed) >> 12;
-	}
-	if(held & KEY_DOWN) { // S
 		cam->position.x += (sinLerp(angle) * speed) >> 12;
 		cam->position.z -= (cosLerp(angle) * speed) >> 12;
 	}
+	if(held & KEY_DOWN) { // S
+		cam->position.x -= (sinLerp(angle) * speed) >> 12;
+		cam->position.z += (cosLerp(angle) * speed) >> 12;
+	}
 
 	if(held & KEY_LEFT) { // A
-		cam->position.x -= (-cosLerp(angle) * speed) >> 12;
-		cam->position.z += (sinLerp(angle) * speed) >> 12;
-	}
-	if(held & KEY_RIGHT) { // D
 		cam->position.x += (-cosLerp(angle) * speed) >> 12;
 		cam->position.z -= (sinLerp(angle) * speed) >> 12;
 	}
+	if(held & KEY_RIGHT) { // D
+		cam->position.x -= (-cosLerp(angle) * speed) >> 12;
+		cam->position.z += (sinLerp(angle) * speed) >> 12;
+	}
+
+
+
+	resolveCollisions(&cam->position, lastCamPos, pack);
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -98,7 +107,7 @@ void handleCamera(Camera* cam) {
 	glLoadIdentity();
 	glRotateXi(cam->pitch);
 	glRotateYi(cam->yaw);
-	glTranslatef32(cam->position.x, cam->position.y, cam->position.z);
+	glTranslatef32(-cam->position.x, -cam->position.y, -cam->position.z);
 
 }
 

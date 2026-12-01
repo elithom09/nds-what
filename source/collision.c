@@ -49,9 +49,9 @@ void buildAABBs(Model* model, fastObjMesh* mesh) {
 			if(pt.x < tempBoxes[boxIndex].min.x) tempBoxes[boxIndex].min.x = pt.x;
 			if(pt.y < tempBoxes[boxIndex].min.y) tempBoxes[boxIndex].min.y = pt.y;
 			if(pt.z < tempBoxes[boxIndex].min.z) tempBoxes[boxIndex].min.z = pt.z;
-			if(pt.x < tempBoxes[boxIndex].min.x) tempBoxes[boxIndex].min.x = pt.x;
-			if(pt.y < tempBoxes[boxIndex].min.y) tempBoxes[boxIndex].min.y = pt.y;
-			if(pt.z < tempBoxes[boxIndex].min.z) tempBoxes[boxIndex].min.z = pt.z;
+			if(pt.x > tempBoxes[boxIndex].max.x) tempBoxes[boxIndex].max.x = pt.x;
+			if(pt.y > tempBoxes[boxIndex].max.y) tempBoxes[boxIndex].max.y = pt.y;
+			if(pt.z > tempBoxes[boxIndex].max.z) tempBoxes[boxIndex].max.z = pt.z;
 		}
 	}
 
@@ -60,4 +60,47 @@ void buildAABBs(Model* model, fastObjMesh* mesh) {
 
 	free(parent);
 	free(rootToBox);
+}
+
+bool checkAABB(vec3 aMin, vec3 aMax, vec3 bMin, vec3 bMax) {
+	return (aMin.x <= bMax.x && aMax.x >= bMin.x) && 
+    (aMin.y <= bMax.y && aMax.y >= bMin.y) &&
+    (aMin.z <= bMax.z && aMax.z >= bMin.z);
+}
+
+void resolveCollisions(vec3* playerPos, vec3 oldPos, GameObjectPack* pack) {
+	const int32_t halfWidth = floattof32(0.35f * MODEL_SCALE);
+	const int32_t eyeHeight = floattof32(1.0f * MODEL_SCALE);
+	const int32_t headClear = floattof32(0.2f * MODEL_SCALE);
+
+	for(int i = 0; i < pack->objectCount; i++) {
+		GameObject* obj = pack->objects[i];
+		Model* model = &obj->model;
+
+		for(int j = 0; j < model->colliderCount; j++) {
+			vec3 bMin = {
+				model->colliders[j].min.x + obj->position.x,
+				model->colliders[j].min.y + obj->position.y,
+				model->colliders[j].min.z + obj->position.z
+			};
+			vec3 bMax = {
+				model->colliders[j].max.x + obj->position.x,
+				model->colliders[j].max.y + obj->position.y,
+				model->colliders[j].max.z + obj->position.z
+			};
+
+			//x and z movement is separate so you don't get stuck on walls
+			vec3 pMinX = {playerPos->x - halfWidth, oldPos.y - eyeHeight, oldPos.z - halfWidth};
+			vec3 pMaxX = {playerPos->x + halfWidth, oldPos.y + headClear, oldPos.z + halfWidth};
+			if(checkAABB(pMinX, pMaxX, bMin, bMax)) {
+				playerPos->x = oldPos.x;
+			}
+
+			vec3 pMinZ = {playerPos->x - halfWidth, oldPos.y - eyeHeight, playerPos->z - halfWidth};
+			vec3 pMaxZ = {playerPos->x + halfWidth, oldPos.y + headClear, playerPos->z + halfWidth};
+			if(checkAABB(pMinZ, pMaxZ, bMin, bMax)) {
+				playerPos->z = oldPos.z;
+			}
+		}
+	}
 }

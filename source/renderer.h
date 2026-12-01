@@ -5,5 +5,5 @@
 #include <stdbool.h>
 
 void initRenderer();
-void handleCamera(Camera* cam);
+void handleCamera(Camera* cam, GameObjectPack* pack);
 void render(GameObjectPack* pack);

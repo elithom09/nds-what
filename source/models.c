@@ -1,5 +1,6 @@
 #include "nds/arm9/videoGL.h"
 #include "texture.h"
+#include "collision.h"
 #include <string.h>
 #define FAST_OBJ_IMPLEMENTATION
 #include <fast_obj.h>
@@ -90,6 +91,8 @@ void createModel(Model* model, const char* path, int tw, int th) {
             model->vertices = shrunk;
         }
     }
+
+	buildAABBs(model, mesh);
 
     fast_obj_destroy(mesh);
 }

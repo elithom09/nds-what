@@ -76,7 +76,7 @@ static void updateScene() {
 
 	ben.rotation.z += 300;
 
-	handleCamera(&cam);
+	handleCamera(&cam, &pack);
 	render(&pack);
 
 }
